@@ -61,6 +61,7 @@
           # Scarlet artifacts, for Scarlet images to compose:
           #
           #   scarlet-aarch64  bin/moonlight
+          #   scarlet-riscv64  bin/moonlight
           src = pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions [
@@ -75,10 +76,9 @@
               ./third_party
             ];
           };
-          scarlet-aarch64 = scarlet-rust-toolchain.lib.buildRustPackage {
-            inherit pkgs src;
-            name = "moonlight-scarlet-aarch64";
-            target = "aarch64-unknown-scarlet";
+          scarlet = arch: target: scarlet-rust-toolchain.lib.buildRustPackage {
+            inherit pkgs src target;
+            name = "moonlight-scarlet-${arch}";
             cargoHash = "sha256-bzH/h+HsMVbWwoLVrEWZGApnAr9lHBIX7M0VOAvAmGU=";
             # The ring fork generates its C headers only in a Git checkout,
             # which a vendored Git source no longer is.
@@ -92,8 +92,10 @@
               cp ${src}/LICENSE ${src}/licenses/* $out/share/licenses/moonlight/
             '';
           };
+          scarlet-aarch64 = scarlet "aarch64" "aarch64-unknown-scarlet";
+          scarlet-riscv64 = scarlet "riscv64" "riscv64gc-unknown-scarlet";
         in {
-          packages = { inherit cargo-scarlet cargo-scarlet-plugin-limine scarlet-aarch64; default = cargo-scarlet; };
+          packages = { inherit cargo-scarlet cargo-scarlet-plugin-limine scarlet-aarch64 scarlet-riscv64; default = cargo-scarlet; };
           devShell = pkgs.mkShell {
             packages = runtimeTools;
             shellHook = ''
